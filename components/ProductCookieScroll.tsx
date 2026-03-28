@@ -18,6 +18,7 @@ const ProductCookieScroll: React.FC<ProductCookieScrollProps> = ({ folderPath, c
   const lastFrameRef = useRef<number>(-1);
 
   const [loadedCount, setLoadedCount] = useState(0);
+  const [isMilestoneReady, setIsMilestoneReady] = useState(false);
   const [canvasSize, setCanvasSize] = useState({ w: 1, h: 1 });
 
   const { scrollYProgress } = useScroll({
@@ -41,28 +42,55 @@ const ProductCookieScroll: React.FC<ProductCookieScrollProps> = ({ folderPath, c
     return () => window.removeEventListener("resize", resize);
   }, []);
 
-  // ── 2. Pre-load all frames ───────────────────────────────────────
+  // ── 2. Pre-load all frames with Prioritization ───────────────────────────
   useEffect(() => {
     // Reset on folder change
     imagesRef.current = [];
     lastFrameRef.current = -1;
     setLoadedCount(0);
+    setIsMilestoneReady(false);
 
-    const imgs: HTMLImageElement[] = [];
+    const imgs: HTMLImageElement[] = new Array(FRAME_COUNT);
     let done = 0;
 
-    for (let i = 1; i <= FRAME_COUNT; i++) {
-      const img = new Image();
-      const num = String(i).padStart(3, "0");
-      img.src = `${folderPath}/ffout${num}.gif`;
-      img.onload = img.onerror = () => {
-        done++;
-        setLoadedCount(done);
-      };
-      imgs.push(img);
-    }
+    // Helper to load a single frame
+    const loadFrame = (index: number): Promise<void> => {
+      return new Promise((resolve) => {
+        const i = index + 1;
+        const img = new Image();
+        const num = String(i).padStart(3, "0");
+        img.src = `${folderPath}/ffout${num}.gif`;
+        img.onload = img.onerror = () => {
+          done++;
+          setLoadedCount(done);
+          imgs[index] = img;
+          resolve();
+        };
+      });
+    };
 
-    imagesRef.current = imgs;
+    const runLoading = async () => {
+      // Stage 1: Critical milestones (Quick interaction start)
+      const milestones = [0, 59, 119, 179, 239, ...Array.from({ length: 30 }, (_, j) => j)];
+      const uniqueMilestones = Array.from(new Set(milestones));
+      
+      await Promise.all(uniqueMilestones.map(idx => loadFrame(idx)));
+      setIsMilestoneReady(true); // Allow interaction to start
+
+      // Stage 2: Intermediate frames in controlled chunks (Batching to avoid blocking)
+      const intermediate = Array.from({ length: FRAME_COUNT }, (_, i) => i)
+                             .filter(i => !uniqueMilestones.includes(i));
+      
+      const CHUNK_SIZE = 6;
+      for (let i = 0; i < intermediate.length; i += CHUNK_SIZE) {
+        const chunk = intermediate.slice(i, i + CHUNK_SIZE);
+        await Promise.all(chunk.map(idx => loadFrame(idx)));
+      }
+
+      imagesRef.current = imgs;
+    };
+
+    runLoading();
   }, [folderPath]);
 
   // ── 3. Draw current frame ────────────────────────────────────────
@@ -142,8 +170,8 @@ const ProductCookieScroll: React.FC<ProductCookieScrollProps> = ({ folderPath, c
         {/* Render overlays/children inside the sticky viewport */}
         {children}
 
-        {/* Loading overlay */}
-        {!isLoaded && (
+        {/* Loading overlay - Hide as soon as Milestones are ready */}
+        {!isMilestoneReady && (
           <motion.div
             initial={{ opacity: 1 }}
             animate={{ opacity: 1 }}
