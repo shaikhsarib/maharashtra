@@ -8,7 +8,7 @@ const testimonials = [
   {
     name: "Aisha Sharma",
     role: "Verified Health Coach",
-    avatar: "/images/avatars/aisha.png",
+    avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Aisha",
     content: "I ordered a box for my sister's birthday thinking it'd be a nice gift. She called me crying—in a good way. The Almond Sticks are the single best thing I have ever tasted.",
     metric: "4th reorder",
     product: "Almond Stick"
@@ -16,7 +16,7 @@ const testimonials = [
   {
     name: "James Tan",
     role: "Culinary Enthusiast",
-    avatar: "/images/avatars/james.png",
+    avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=James",
     content: "The texture is what sets them apart. That perfect balance between a crisp edge and a soft, chewy center. You can taste the quality of the butter immediately in the Choco Chips.",
     metric: "Regular Subscriber",
     product: "Choco Chips"
@@ -24,7 +24,7 @@ const testimonials = [
   {
     name: "Elena Rossi",
     role: "Food Photographer",
-    avatar: "/images/avatars/elena.png",
+    avatar: "https://api.dicebear.com/7.x/avataaars/svg?seed=Elena",
     content: "Not only do they taste incredible, but they are visually stunning. The craftsmanship is evident in every single cookie. A true artisan experience.",
     metric: "Top Reviewer",
     product: "Shrewsbury"

@@ -18,6 +18,7 @@ const dmSans = DM_Sans({
 });
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://maharashtra.vercel.app"),
   title: "Crumb & Canvas | Premium Artisanal Cookies",
   description:
     "Experience the art of cookie-making through a premium scrollytelling experience. Handcrafted cookies with premium ingredients delivered to your door.",
